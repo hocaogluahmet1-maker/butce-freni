@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bütçe Freni">
+<title>Bütçe Freni</title>
+<link rel="icon" id="favicon">
+<link rel="apple-touch-icon" id="appleIcon">
+<link rel="manifest" id="manifestLink">
+<style>
+:root{
+  --bg:#0f1115; --card:#171a21; --card2:#1f232c; --border:#2a2f3a;
+  --text:#e8eaf0; --muted:#8b93a7;
+  --green:#22c55e; --green-d:#14532d; --orange:#f59e0b; --orange-d:#78350f;
+  --red:#ef4444; --red-d:#7f1d1d; --blue:#60a5fa; --purple:#a78bfa;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.4}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:22px;margin:0}
+h2{font-size:20px;margin:0 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 14px}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.icon-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);
+  width:48px;height:48px;border-radius:14px;font-size:22px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px}
+.sec-title{font-weight:700;font-size:16px;margin:0 0 10px}
+.sec-label{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.06em;margin:18px 2px 8px}
+.lbl{color:var(--muted);font-size:14px}
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:rgba(0,0,0,.22);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:17px;margin-top:2px}
+
+/* Bakiye kartı durumları */
+.balance{border-width:2px;transition:background .4s,border-color .4s}
+.st-green{background:linear-gradient(160deg,#10331f,#171a21 70%);border-color:#1f6f3c}
+.st-orange{background:linear-gradient(160deg,#3d2a08,#171a21 70%);border-color:#a16207}
+.st-red{background:linear-gradient(160deg,#3f1010,#171a21 70%);border-color:#b91c1c}
+.st-green .big{color:var(--green)} .st-orange .big{color:var(--orange)} .st-red .big{color:var(--red)}
+.status-msg{margin-top:12px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
+
+/* Barlar */
+.bar{height:12px;background:#0b0d11;border-radius:99px;overflow:hidden;margin:8px 0 6px;border:1px solid var(--border)}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.bar .g{background:var(--green)} .bar .o{background:var(--orange)} .bar .r{background:var(--red)} .bar .p{background:var(--purple)}
+
+/* Butonlar */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;
+  border:none;border-radius:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;
+  padding:12px 14px;text-align:center;transition:transform .08s,opacity .2s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn span.sub-amt{display:block;font-size:14px;font-weight:600;opacity:.85}
+.btn-col{flex-direction:column;gap:2px}
+.btn-primary{background:var(--blue);color:#0b1220}
+.btn-school{background:#1e3a5f;border:1px solid #2f5a8f}
+.btn-transport{background:#253042;border:1px solid #38465e}
+.btn-order{background:linear-gradient(135deg,#c2410c,#b91c1c)}
+.btn-home{background:linear-gradient(135deg,#16a34a,#15803d)}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+.btn-danger{background:var(--red)}
+.btn-cat{background:var(--card2);border:1px solid var(--border);color:var(--text);
+  flex-direction:column;min-height:88px;font-size:14px;gap:4px}
+.btn-cat .ic{font-size:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mt{margin-top:12px}
+.locked-box{background:var(--red-d);border:1px solid var(--red);color:#fecaca;border-radius:14px;
+  padding:14px;font-weight:700;text-align:center;margin-top:12px}
+.pills{display:flex;gap:6px}
+.pill{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:13px}
+.pill.used{background:var(--red);border-color:var(--red)}
+.home-card{background:linear-gradient(160deg,#0f2e1c,#171a21 70%);border-color:#1f6f3c}
+.home-card .big{color:var(--green)}
+.motiv{font-size:14px;color:#bbf7d0;margin-bottom:12px;min-height:20px}
+
+/* Geçmiş */
+.day-head{font-size:13px;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.day-head:first-child{margin-top:0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:none}
+.item .ic{font-size:22px;width:36px;height:36px;display:grid;place-items:center;background:var(--card2);border-radius:10px;flex-shrink:0}
+.item .mid{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .amt{font-weight:700;white-space:nowrap}
+.amt.neg{color:#fca5a5} .amt.pos{color:var(--green)}
+.del{background:none;border:1px solid var(--border);color:var(--muted);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;flex-shrink:0}
+.empty{color:var(--muted);text-align:center;padding:14px 0;font-size:14px}
+.banner{background:#1e293b;border:1px solid var(--blue);border-radius:14px;padding:14px;margin-bottom:14px}
+
+/* Form */
+.fld{display:block;margin-bottom:14px;font-size:14px;color:var(--muted);font-weight:600}
+.fld input{display:block;width:100%;margin-top:6px;background:var(--card2);border:1px solid var(--border);
+  color:var(--text);border-radius:14px;padding:14px;font-size:18px;font-family:inherit;outline:none}
+.fld input:focus{border-color:var(--blue)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.seg-b{min-height:54px;border-radius:14px;border:1px solid var(--border);background:var(--card2);
+  color:var(--text);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.seg-b.active{background:var(--blue);color:#0b1220;border-color:var(--blue)}
+details.adv{margin:4px 0 14px;background:var(--card2);border-radius:14px;padding:12px;border:1px solid var(--border)}
+details.adv summary{cursor:pointer;font-weight:700;color:var(--muted)}
+details.adv .grid2{margin-top:12px}
+details.adv .fld input{font-size:16px;padding:12px;background:var(--card)}
+.preview{background:#0b0d11;border:1px dashed var(--border);border-radius:14px;padding:14px;margin-bottom:14px;font-size:15px}
+.preview b{color:var(--green)}
+.link{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;margin:16px auto 0;display:block}
+
+/* Modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:50;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-wrap.hidden{display:none}
+.modal{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow-y:auto;border-top:1px solid var(--border);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal.fren{background:linear-gradient(170deg,#4a0f0f,#2a1208 55%,#171a21);border-top:3px solid var(--red)}
+.modal.fren h2{color:#fca5a5;font-size:22px}
+.fren-msg{font-size:17px;line-height:1.5;margin-bottom:14px}
+.fren-msg b{color:#fff}
+.fren-msg .r{color:#fca5a5}
+.facts{background:rgba(0,0,0,.3);border-radius:14px;padding:12px;margin-bottom:16px;font-size:14px}
+.facts div{padding:5px 0;display:flex;justify-content:space-between;gap:10px}
+.facts .warn{color:#fca5a5;font-weight:700}
+.amt-wrap{display:flex;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:6px 14px}
+.amt-wrap input{flex:1;min-width:0;background:none;border:none;color:var(--text);font-size:38px;font-weight:800;padding:8px 0;outline:none;font-family:inherit}
+.amt-wrap span{font-size:22px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:10px 16px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.note{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none}
+.hint{font-size:14px;margin:10px 0 0;min-height:18px}
+.hint .warn{color:#fca5a5;font-weight:700}
+.modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+.modal-actions.stack{grid-template-columns:1fr}
+.sum-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:15px}
+.sum-row b{font-weight:700}
+.sum-hero{text-align:center;padding:10px 0 16px}
+.sum-hero .big{font-size:36px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);
+  background:#e8eaf0;color:#0f1115;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;
+  max-width:calc(100% - 32px);text-align:center;transition:transform .3s;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.green{color:var(--green)} .red{color:var(--red)} .orange{color:var(--orange)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalWrap" class="modal-wrap hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ================== VERİ & YARDIMCILAR ================== */
+const KEY = 'butceFreni_v1';
+const DEFAULTS = { income:5000, days:11, goal:1500, transport:27, meal:50,
+  orderMaxCount:2, orderMaxAmount:750, funMax:600, homeValue:350 };
+
+const CATS = {
+  school:     { label:'Okul (Ulaşım + Yemek)', icon:'🎒' },
+  transport:  { label:'Okul Ulaşımı',          icon:'🚌' },
+  order:      { label:'Dışarıdan Sipariş',     icon:'🛵' },
+  kitchen:    { label:'Su & Mutfak',           icon:'🥖' },
+  fun:        { label:'Keyfi / Oyun / Bağış',  icon:'🎮' },
+  unexpected: { label:'Beklenmedik / Tamir',   icon:'🔧' },
+  home:       { label:'Evde yemek yedim',      icon:'🍳' }
+};
+
+const MOTIVATION = [
+  'Helal olsun! Kurye değil, şef sensin 👨‍🍳',
+  'Bu para artık senin cebinde, kuryenin değil 💪',
+  'Birikim hedefine bir adım daha yaklaştın 🎯',
+  'Gelecekteki sen, bugünkü sana teşekkür ediyor 🙌',
+  'Evde yemek = hem cüzdan hem sağlık kazandı 🥗',
+  'Disiplin kası çalışıyor, böyle devam! 🔥',
+  'Uygulama değil, sen kazandın. Tebrikler! 🏆'
+];
+
+let S = load();
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') return Object.assign({period:null, archive:[], last:null}, d); }
+  catch(e){}
+  return { period:null, archive:[], last:null };
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('⚠️ Veri kaydedilemedi (tarayıcı hafızası kapalı olabilir)'); }
+}
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => keyOf(new Date());
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const diffDays = (a,b) => { const [y1,m1,d1]=a.split('-').map(Number), [y2,m2,d2]=b.split('-').map(Number);
+  return Math.round((Date.UTC(y2,m2-1,d2) - Date.UTC(y1,m1-1,d1)) / 86400000); };
+const addDays = (k,n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const fmtDate = k => parseKey(k).toLocaleDateString('tr-TR', { day:'numeric', month:'short' });
+const fmt = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
+const sum = arr => arr.reduce((a,e) => a + e.amount, 0);
+const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+
+/* ================== HESAPLAMA ================== */
+function calc(){
+  const p = S.period, today = todayKey();
+  const idx = diffDays(p.start, today);
+  const ended = idx >= p.days;
+  const idxC = Math.min(Math.max(idx, 0), p.days - 1);
+  const net = p.income - p.goal;
+  const exp = p.entries.filter(e => e.type === 'expense');
+  const spentTotal = sum(exp);
+  const spentToday = sum(exp.filter(e => e.date === today));
+  const spentBefore = spentTotal - spentToday;
+  const remIncl = p.days - idxC;                 // bugün dahil kalan gün
+  const todayLimit = (net - spentBefore) / remIncl;
+  const leftToday = todayLimit - spentToday;
+  const remAfterToday = remIncl - 1;
+  const remaining = net - spentTotal;
+  const tomorrowLimit = remAfterToday > 0 ? remaining / remAfterToday : null;
+  const baseDaily = net / p.days;
+  const orders = exp.filter(e => e.cat === 'order');
+  const homes = p.entries.filter(e => e.type === 'home');
+
+  let st = 'green';
+  if (remaining < 0 || leftToday < 0) st = 'red';
+  else if (spentToday > todayLimit * 0.75 || todayLimit < baseDaily * 0.85) st = 'orange';
+
+  return { today, idx, idxC, ended, net, exp, spentTotal, spentToday, todayLimit, leftToday,
+    remIncl, remAfterToday, remaining, tomorrowLimit, baseDaily, st,
+    orderCount: orders.length, orderSum: sum(orders),
+    funSum: sum(exp.filter(e => e.cat === 'fun')),
+    homeCount: homes.length, homeSaved: homes.reduce((a,e) => a + (e.value||0), 0),
+    schoolCost: p.transport * 2 + p.meal, transportCost: p.transport * 2 };
+}
+const orderLocked = c => c.orderCount >= S.period.orderMaxCount || c.orderSum >= S.period.orderMaxAmount;
+
+/* ================== RENDER ================== */
+function render(){ S.period ? renderMain() : renderSetup(); }
+
+function renderSetup(){
+  const L = Object.assign({}, DEFAULTS, S.last || {});
+  const archive = (S.archive || []).slice(-5).reverse();
+  $('app').innerHTML = `
+  <header class="top"><div><h1>💸 Bütçe Freni</h1><div class="sub">10/11 günlük öğrenci bütçesi</div></div></header>
+  <section class="card">
+    <div class="sec-title">🚀 Yeni Dönem Başlat</div>
+    <label class="fld">Gelen Para (TL)<input id="sIncome" type="number" inputmode="decimal" min="1" value="${L.income}"></label>
+    <div class="fld">Dönem Süresi
+      <div class="seg">
+        <button type="button" class="seg-b ${L.days==10?'active':''}" data-d="10">10 Gün</button>
+        <button type="button" class="seg-b ${L.days==11?'active':''}" data-d="11">11 Gün</button>
+      </div>
+    </div>
+    <label class="fld">Dönemlik Birikim Hedefi (TL)<input id="sGoal" type="number" inputmode="decimal" min="0" value="${L.goal}"></label>
+    <label class="fld">Başlangıç Tarihi<input id="sStart" type="date" value="${todayKey()}"></label>
+    <details class="adv"><summary>⚙️ Gelişmiş ayarlar (ulaşım, kotalar)</summary>
+      <div class="grid2">
+        <label class="fld">Tek yön ulaşım<input id="sTr" type="number" inputmode="decimal" value="${L.transport}"></label>
+        <label class="fld">Yemekhane<input id="sMeal" type="number" inputmode="decimal" value="${L.meal}"></label>
+        <label class="fld">Sipariş hakkı (adet)<input id="sOC" type="number" inputmode="numeric" value="${L.orderMaxCount}"></label>
+        <label class="fld">Sipariş kotası (TL)<input id="sOA" type="number" inputmode="decimal" value="${L.orderMaxAmount}"></label>
+        <label class="fld">Keyfi kota (TL)<input id="sFun" type="number" inputmode="decimal" value="${L.funMax}"></label>
+        <label class="fld">Evde yemek değeri<input id="sHome" type="number" inputmode="decimal" value="${L.homeValue}"></label>
+      </div>
+    </details>
+    <div class="preview" id="sPrev"></div>
+    <button class="btn btn-primary" onclick="startPeriod()">✅ Dönemi Başlat</button>
+  </section>
+  ${archive.length ? `<div class="sec-label">Geçmiş Dönemler</div><section class="card">${archive.map(a => `
+    <div class="sum-row"><span>${fmtDate(a.start)} – ${fmtDate(a.end)}</span>
+    <b class="${a.saving >= a.goal ? 'green' : 'orange'}">${fmt(a.saving)} birikti</b></div>`).join('')}</section>` : ''}
+  <button class="link" onclick="resetAll()">Tüm verileri sıfırla</button>`;
+
+  document.querySelectorAll('.seg-b').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.seg-b').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); updatePreview();
+  });
+  ['sIncome','sGoal','sStart'].forEach(id => $(id).addEventListener('input', updatePreview));
+  updatePreview();
+}
+
+function val(id, d){ const n = parseFloat($(id).value); return isFinite(n) ? n : d; }
+function selDays(){ const a = document.querySelector('.seg-b.active'); return a ? +a.dataset.d : 11; }
+
+function updatePreview(){
+  const inc = val('sIncome', 0), goal = val('sGoal', 0), days = selDays();
+  const start = $('sStart').value || todayKey();
+  const net = inc - goal;
+  $('sPrev').innerHTML = net > 0
+    ? `Harcanabilir Net Bütçe: <b>${fmt(net)}</b><br>Başlangıç günlük limit: <b>${fmt(net/days)}</b>/gün<br>
+       <span class="small">${fmtDate(start)} → ${fmtDate(addDays(start, days-1))} (${days} gün)</span>`
+    : `<span class="red">Birikim hedefi gelen paradan küçük olmalı.</span>`;
+}
+
+function startPeriod(){
+  const income = val('sIncome', 0), goal = val('sGoal', 0), days = selDays();
+  const start = $('sStart').value || todayKey();
+  if (!(income > 0)) return toast('Gelen parayı gir');
+  if (goal < 0 || goal >= income) return toast('Birikim hedefi gelen paradan küçük olmalı');
+  const cfg = {
+    transport: Math.max(0, val('sTr', DEFAULTS.transport)),
+    meal: Math.max(0, val('sMeal', DEFAULTS.meal)),
+    orderMaxCount: Math.max(0, Math.round(val('sOC', DEFAULTS.orderMaxCount))),
+    orderMaxAmount: Math.max(0, val('sOA', DEFAULTS.orderMaxAmount)),
+    funMax: Math.max(0, val('sFun', DEFAULTS.funMax)),
+    homeValue: Math.max(0, val('sHome', DEFAULTS.homeValue))
+  };
+  S.period = { id: uid(), income, goal, days, start, ...cfg, entries: [] };
+  S.last = { income, goal, days, ...cfg };
+  save(); render(); toast('Dönem başladı! Kontrol sende 💪');
+}
+
+function renderMain(){
+  const p = S.period, c = calc();
+  const end = addDays(p.start, p.days - 1);
+  const dayNo = Math.min(Math.max(c.idx + 1, 1), p.days);
+  const todayPct = c.todayLimit > 0 ? Math.min(c.spentToday / c.todayLimit, 1) * 100 : 100;
+  const barCls = c.st === 'green' ? 'g' : c.st === 'orange' ? 'o' : 'r';
+
+  let msg;
+  if (c.remaining < 0) msg = `🚨 Birikim hedefine dokunuyorsun! Hedeften ${fmt(-c.remaining)} eksildi.`;
+  else if (c.leftToday < 0) msg = `🚨 Bugünkü limiti ${fmt(-c.leftToday)} aştın. Kalan günlerin limiti düşürüldü.`;
+  else if (c.st === 'orange') msg = c.spentToday > c.todayLimit * 0.75
+    ? '⚠️ Bugünkü limitine yaklaşıyorsun, frene bas.'
+    : `⚠️ Günlük limitin başlangıçtaki ${fmt(c.baseDaily)} seviyesinin altına düştü.`;
+  else msg = '✅ Plan dahilindesin, harika gidiyorsun!';
+
+  const locked = orderLocked(c);
+  const orderPct = p.orderMaxAmount > 0 ? Math.min(c.orderSum / p.orderMaxAmount, 1) * 100 : 100;
+  const orderCls = orderPct >= 100 ? 'r' : orderPct >= 50 ? 'o' : 'g';
+  const funPct = p.funMax > 0 ? Math.min(c.funSum / p.funMax, 1) * 100 : 100;
+  const funCls = funPct >= 100 ? 'r' : funPct >= 75 ? 'o' : 'p';
+  let pills = '';
+  for (let i = 0; i < p.orderMaxCount; i++) pills += `<div class="pill ${i < c.orderCount ? 'used' : ''}">${i < c.orderCount ? '🛵' : ''}</div>`;
+
+  $('app').innerHTML = `
+  <header class="top">
+    <div><h1>💸 Bütçe Freni</h1><div class="sub">Gün ${dayNo} / ${p.days} · ${fmtDate(p.start)} – ${fmtDate(end)}</div></div>
+    <button class="icon-btn" onclick="openSummary()" aria-label="Özet">📊</button>
+  </header>
+
+  ${c.ended ? `<div class="banner"><b>🎉 Dönem süresi doldu!</b><div class="small" style="margin:4px 0 10px">Özetine bak ve yeni dönemi başlat.</div>
+    <button class="btn btn-primary" onclick="openSummary()">Özeti Gör</button></div>` : ''}
+
+  <section class="card balance st-${c.st}">
+    <div class="lbl">Bugünkü Harcama Limitim</div>
+    <div class="big">${fmt(c.todayLimit)}</div>
+    <div class="bar"><i class="${barCls}" style="width:${todayPct}%"></i></div>
+    <div class="row small"><span>Harcanan: <b style="color:var(--text)">${fmt(c.spentToday)}</b></span>
+      <span>${c.leftToday >= 0 ? 'Kalan' : 'Aşım'}: <b style="color:var(--text)">${fmt(Math.abs(c.leftToday))}</b></span></div>
+    <div class="stats">
+      <div class="stat"><span class="small">Kalan harcanabilir</span><b>${fmt(c.remaining)}</b><span class="small">/ ${fmt(c.net)}</span></div>
+      <div class="stat"><span class="small">Yarından itibaren</span><b>${c.tomorrowLimit !== null ? fmt(c.tomorrowLimit) + '/gün' : 'Son gün'}</b>
+        <span class="small">${c.tomorrowLimit !== null ? c.remAfterToday + ' gün kaldı' : 'Bitiş çizgisi!'}</span></div>
+    </div>
+    <div class="status-msg">${msg}</div>
+    <div class="small" style="margin-top:8px">🎯 Birikim hedefi: <b style="color:var(--text)">${fmt(p.goal)}</b> (en baştan ayrıldı)</div>
+  </section>
+
+  <div class="sec-label">Okul Günü</div>
+  <div class="grid2">
+    <button class="btn btn-school btn-col" onclick="addSchool('school')">🎒 Okul Ulaşım + Yemek<span class="sub-amt">-${fmt(c.schoolCost)}</span></button>
+    <button class="btn btn-transport btn-col" onclick="addSchool('transport')">🚌 Sadece Ulaşım<span class="sub-amt">-${fmt(c.transportCost)}</span></button>
+  </div>
+
+  <div class="sec-label">Dışarıdan Yemek Freni</div>
+  <section class="card">
+    <div class="row"><div class="sec-title" style="margin:0">🛵 Sipariş Kotası</div><div class="pills">${pills}</div></div>
+    <div class="bar"><i class="${orderCls}" style="width:${orderPct}%"></i></div>
+    <div class="row small"><span>${fmt(c.orderSum)} / ${fmt(p.orderMaxAmount)}</span><span>${c.orderCount} / ${p.orderMaxCount} sipariş</span></div>
+    ${locked
+      ? `<div class="locked-box">🔒 Bu dönemlik dışarıdan yemek kotan doldu, evde yemek yapmalısın!</div>`
+      : `<button class="btn btn-order mt" onclick="startOrder()">🛵 Dışarıdan Sipariş Vereceğim</button>`}
+  </section>
+
+  <section class="card home-card">
+    <div class="lbl">Dışarıdan Söylemeyerek Kurtardığım Para</div>
+    <div class="big">${fmt(c.homeSaved)}</div>
+    <div class="motiv" id="motiv">${c.homeCount ? `${c.homeCount} kez evde yedin. Kurye yolu unuttu 😎` : 'Evde her yemek, cebinde kalan para demek.'}</div>
+    <button class="btn btn-home" onclick="addHome()">🍳 Evde Yemek Yedim (+${fmt(p.homeValue)} Cepte)</button>
+  </section>
+
+  <div class="sec-label">Hızlı Harcama</div>
+  <div class="grid3">
+    <button class="btn btn-cat" onclick="quickExpense('kitchen')"><span class="ic">🥖</span>Su & Mutfak</button>
+    <button class="btn btn-cat" onclick="quickExpense('fun')"><span class="ic">🎮</span>Keyfi / Oyun / Bağış</button>
+    <button class="btn btn-cat" onclick="quickExpense('unexpected')"><span class="ic">🔧</span>Beklenmedik / Tamir</button>
+  </div>
+  <section class="card mt">
+    <div class="row"><div class="sec-title" style="margin:0">🎮 Keyfi Harcama Kotası</div><span class="small">${Math.round(funPct)}%</span></div>
+    <div class="bar"><i class="${funCls}" style="width:${funPct}%"></i></div>
+    <div class="row small"><span>${fmt(c.funSum)} / ${fmt(p.funMax)}</span>
+      <span>${c.funSum >= p.funMax ? '<b class="red">Kota doldu!</b>' : 'Kalan: ' + fmt(p.funMax - c.funSum)}</span></div>
+  </section>
+
+  <div class="sec-label">Harcama Geçmişi</div>
+  <section class="card">${historyHTML(p)}</section>
+
+  <button class="btn btn-ghost" onclick="openSummary()">🏁 Dönemi Bitir ve Özeti Gör</button>`;
+}
+
+function historyHTML(p){
+  if (!p.entries.length) return `<div class="empty">Henüz kayıt yok. İlk harcamanı ekle.</div>`;
+  const list = [...p.entries].sort((a,b) => b.ts - a.ts);
+  const today = todayKey(), yest = addDays(today, -1);
+  let html = '', last = null;
+  for (const e of list) {
+    if (e.date !== last) {
+      last = e.date;
+      html += `<div class="day-head">${e.date === today ? 'Bugün' : e.date === yest ? 'Dün' : fmtDate(e.date)}</div>`;
+    }
+    const cat = CATS[e.cat] || { label: e.cat, icon:'•' };
+    const time = new Date(e.ts).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+    const amt = e.type === 'home'
+      ? `<span class="amt pos">+${fmt(e.value)} cepte</span>`
+      : `<span class="amt neg">-${fmt(e.amount)}</span>`;
+    html += `<div class="item"><div class="ic">${cat.icon}</div>
+      <div class="mid"><div class="t">${esc(e.note) || cat.label}</div><div class="small">${e.note ? cat.label + ' · ' : ''}${time}</div></div>
+      ${amt}<button class="del" onclick="delEntry('${e.id}')" aria-label="Sil">✕</button></div>`;
+  }
+  return html;
+}
+
+/* ================== İŞLEMLER ================== */
+function addExpense(cat, amount, note){
+  S.period.entries.push({ id: uid(), type:'expense', cat, amount: Math.round(amount*100)/100, note: note||'', date: todayKey(), ts: Date.now() });
+  save(); render();
+  const c = calc();
+  if (c.remaining < 0) { buzz([80,60,80]); toast(`🚨 Birikim hedefinden ${fmt(-c.remaining)} yedin!`); }
+  else if (c.leftToday < 0) { buzz(80); toast(`⚠️ Limit aşıldı! Yeni günlük limit: ${c.tomorrowLimit !== null ? fmt(c.tomorrowLimit) : '—'}`); }
+  else toast(`-${fmt(amount)} · Bugün kalan: ${fmt(c.leftToday)}`);
+}
+
+function addSchool(kind){
+  const c = calc();
+  const amount = kind === 'school' ? c.schoolCost : c.transportCost;
+  const exists = S.period.entries.some(e => e.date === c.today && (e.cat === 'school' || e.cat === 'transport'));
+  const go = () => addExpense(kind, amount, '');
+  if (exists) confirmBox({ title:'Tekrar mı ekleyelim?', msg:'Bugün için zaten bir okul kaydı var. Yine de eklensin mi?', ok:'Evet, ekle', onOk: go });
+  else go();
+}
+
+function addHome(){
+  const v = S.period.homeValue;
+  S.period.entries.push({ id: uid(), type:'home', cat:'home', amount:0, value:v, note:'', date: todayKey(), ts: Date.now() });
+  save(); render(); buzz(30);
+  const m = MOTIVATION[Math.floor(Math.random() * MOTIVATION.length)];
+  const el = $('motiv'); if (el) el.textContent = m;
+  toast(`+${fmt(v)} cepte! ${m}`);
+}
+
+function delEntry(id){
+  const e = S.period.entries.find(x => x.id === id); if (!e) return;
+  const label = e.type === 'home' ? 'Bu "evde yedim" kaydı' : `${fmt(e.amount)} tutarındaki "${esc(e.note) || CATS[e.cat].label}" harcaması`;
+  confirmBox({ title:'Kaydı sil', msg:`${label} silinsin mi?`, ok:'Sil', danger:true, onOk: () => {
+    S.period.entries = S.period.entries.filter(x => x.id !== id);
+    save(); render(); toast('Kayıt silindi');
+  }});
+}
+
+function quickExpense(cat){
+  const p = S.period;
+  const chips = { kitchen:[25,50,100,200], fun:[50,100,150,250], unexpected:[100,250,500,1000] }[cat];
+  openAmount({
+    title: `${CATS[cat].icon} ${CATS[cat].label}`, chips, def:'',
+    hint: a => {
+      if (cat !== 'fun') return '';
+      const c = calc(), after = c.funSum + a;
+      return after > p.funMax
+        ? `<span class="warn">⚠️ Keyfi kota aşılacak: ${fmt(after)} / ${fmt(p.funMax)}</span>`
+        : `Keyfi kota: ${fmt(c.funSum)} → ${fmt(after)} / ${fmt(p.funMax)}`;
+    },
+    onSave: (a, note) => {
+      const c = calc();
+      if (cat === 'fun' && c.funSum + a > p.funMax) {
+        confirmBox({ title:'🎮 Keyfi kota aşılıyor', danger:true, ok:'Yine de ekle',
+          msg:`Bu harcamayla keyfi kotanı ${fmt(c.funSum + a - p.funMax)} aşacaksın. Emin misin?`,
+          onOk: () => addExpense(cat, a, note) });
+      } else { closeModal(); addExpense(cat, a, note); }
+    }
+  });
+}
+
+/* ----- Dışarıdan sipariş: tutar → yüzleşme ekranı ----- */
+function startOrder(){
+  const c = calc();
+  if (orderLocked(c)) { buzz(200); toast('🔒 Kotan doldu, evde yemek yapmalısın!'); return; }
+  openAmount({
+    title:'🛵 Sipariş tutarı ne kadar?', chips:[300,350,380,400,450], def:380,
+    hint: a => '', btn:'Devam et →',
+    onSave: (a, note) => confront(a, note)
+  });
+}
+
+let frenTimer = null;
+function confront(A, note){
+  const p = S.period, c = calc();
+  const newRem = c.remaining - A;
+  let line;
+  if (c.remAfterToday > 0) {
+    line = `Bu <b>${fmt(A)}</b>'lik siparişi verirsen yarınki günlük limitin <b>${fmt(c.tomorrowLimit)}</b>'den <b class="r">${fmt(newRem / c.remAfterToday)}</b>'ye düşecek`;
+  } else {
+    line = `Bu <b>${fmt(A)}</b>'lik siparişi verirsen bugünkü kalan limitin <b>${fmt(c.leftToday)}</b>'den <b class="r">${fmt(c.leftToday - A)}</b>'ye düşecek`;
+  }
+  line += newRem < 0
+    ? ` ve dönem sonu <b>${fmt(p.goal)}</b> birikim hedefinden <b class="r">${fmt(Math.min(-newRem, p.goal))}</b> eksilecek.`
+    : ` ve dönem sonu <b>${fmt(p.goal)}</b> birikim hedefin riske girecek.`;
+  line += ' Yine de onaylıyor musun?';
+
+  const afterSum = c.orderSum + A;
+  const overAmt = afterSum > p.orderMaxAmount;
+  const daysEq = c.schoolCost > 0 ? (A / c.schoolCost).toFixed(1).replace('.', ',') : '—';
+
+  openModal(`
+    <h2>🛑 Bir saniye dur!</h2>
+    <div class="fren-msg">${line}</div>
+    <div class="facts">
+      <div><span>Bu para ≈ kaç okul günü?</span><b>${daysEq} gün</b></div>
+      <div><span>Sipariş hakkı</span><b>${c.orderCount} → ${c.orderCount + 1} / ${p.orderMaxCount}</b></div>
+      <div class="${overAmt ? 'warn' : ''}"><span>Sipariş kotası</span><b>${fmt(afterSum)} / ${fmt(p.orderMaxAmount)}</b></div>
+      ${overAmt ? `<div class="warn"><span>⚠️ Kotayı aşıyorsun</span><b>+${fmt(afterSum - p.orderMaxAmount)}</b></div>` : ''}
+      <div><span>Kalan harcanabilir</span><b>${fmt(c.remaining)} → ${fmt(newRem)}</b></div>
+    </div>
+    <div class="modal-actions stack">
+      <button class="btn btn-home" id="giveUp">🍳 Vazgeçtim, evde yapıyorum (+${fmt(p.homeValue)})</button>
+      <button class="btn btn-danger" id="doOrder" disabled>Yine de onaylıyorum (5)</button>
+      <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+    </div>`, 'fren');
+  buzz([100,50,100]);
+
+  $('giveUp').onclick = () => { closeModal(); addHome(); };
+  let n = 5; const b = $('doOrder');
+  frenTimer = setInterval(() => {
+    n--;
+    if (n <= 0) { clearInterval(frenTimer); frenTimer = null; b.disabled = false; b.textContent = 'Yine de onaylıyorum'; }
+    else b.textContent = `Yine de onaylıyorum (${n})`;
+  }, 1000);
+  b.onclick = () => { closeModal(); addExpense('order', A, note); };
+}
+
+/* ================== ÖZET & DÖNEM BİTİRME ================== */
+function openSummary(){
+  const p = S.period, c = calc();
+  const saving = p.income - c.spentTotal;
+  const met = saving >= p.goal;
+  const byCat = {};
+  c.exp.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + e.amount);
+  const catRows = Object.keys(byCat).sort((a,b) => byCat[b] - byCat[a])
+    .map(k => `<div class="sum-row"><span>${CATS[k].icon} ${CATS[k].label}</span><b>${fmt(byCat[k])}</b></div>`).join('')
+    || '<div class="empty">Harcama yok</div>';
+  const daysLeft = c.ended ? 0 : c.remIncl;
+
+  openModal(`
+    <h2>📊 Dönem Özeti</h2>
+    <div class="sum-hero">
+      <div class="lbl">Dönem sonu birikim (şu anki durum)</div>
+      <div class="big ${met ? 'green' : 'orange'}">${fmt(saving)}</div>
+      <div class="small">${met ? `🎯 ${fmt(p.goal)} hedefini tutturdun${saving > p.goal ? ` (+${fmt(saving - p.goal)} fazla)` : ''}!` : `Hedefin ${fmt(p.goal)} · ${fmt(p.goal - saving)} eksik`}</div>
+    </div>
+    <div class="sum-row"><span>Gelen para</span><b>${fmt(p.income)}</b></div>
+    <div class="sum-row"><span>Harcanabilir net bütçe</span><b>${fmt(c.net)}</b></div>
+    <div class="sum-row"><span>Toplam harcama</span><b>${fmt(c.spentTotal)}</b></div>
+    <div class="sum-row"><span>Dışarıdan sipariş</span><b>${c.orderCount} adet · ${fmt(c.orderSum)}</b></div>
+    <div class="sum-row"><span>🍳 Evde yemek</span><b class="green">${c.homeCount} kez · ${fmt(c.homeSaved)} kurtarıldı</b></div>
+    <div class="sec-label">Kategoriye Göre</div>
+    ${catRows}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Kapat</button>
+      <button class="btn btn-primary" onclick="endPeriod(${daysLeft})">🏁 Dönemi Bitir</button>
+    </div>`);
+}
+
+function endPeriod(daysLeft){
+  const finish = () => {
+    const p = S.period, c = calc();
+    S.archive = S.archive || [];
+    S.archive.push({ start: p.start, end: addDays(p.start, p.days - 1), income: p.income, goal: p.goal,
+      spent: c.spentTotal, saving: p.income - c.spentTotal, homeCount: c.homeCount, homeSaved: c.homeSaved,
+      orderCount: c.orderCount, orderSum: c.orderSum });
+    if (S.archive.length > 50) S.archive = S.archive.slice(-50);
+    S.period = null; save(); closeModal(); render(); toast('Dönem arşivlendi. Yeni döneme hazırsın! 🚀');
+  };
+  if (daysLeft > 0) confirmBox({ title:'Erken bitirilsin mi?', danger:true, ok:'Evet, bitir',
+    msg:`Dönemin bitmesine ${daysLeft} gün var. Şimdi bitirirsen kayıtlar arşive alınır ve yeni dönem başlatabilirsin.`, onOk: finish });
+  else finish();
+}
+
+function resetAll(){
+  confirmBox({ title:'Her şey silinsin mi?', danger:true, ok:'Tümünü sil',
+    msg:'Aktif dönem, geçmiş dönemler ve ayarlar kalıcı olarak silinecek.',
+    onOk: () => { S = { period:null, archive:[], last:null }; save(); closeModal(); render(); toast('Veriler sıfırlandı'); } });
+}
+
+/* ================== MODAL / TOAST ================== */
+function openModal(html, cls){
+  if (frenTimer) { clearInterval(frenTimer); frenTimer = null; }
+  const m = $('modal'); m.className = 'modal' + (cls ? ' ' + cls : ''); m.innerHTML = html;
+  $('modalWrap').classList.remove('hidden'); m.scrollTop = 0;
+}
+function closeModal(){
+  if (frenTimer) { clearInterval(frenTimer); frenTimer = null; }
+  $('modalWrap').classList.add('hidden'); $('modal').innerHTML = '';
+}
+$('modalWrap').addEventListener('click', e => { if (e.target.id === 'modalWrap') closeModal(); });
+
+function openAmount({ title, chips, def, hint, onSave, btn }){
+  openModal(`
+    <h2>${title}</h2>
+    <form id="amtForm" autocomplete="off">
+      <div class="amt-wrap"><input id="amtIn" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${def}"><span>TL</span></div>
+      <div class="chips">${chips.map(v => `<button type="button" class="chip" data-v="${v}">${v} TL</button>`).join('')}</div>
+      <input id="noteIn" class="note" placeholder="Not (isteğe bağlı)" maxlength="60">
+      <div id="amtHint" class="hint"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">İptal</button>
+        <button type="submit" class="btn btn-primary">${btn || 'Kaydet'}</button>
+      </div>
+    </form>`);
+  const inp = $('amtIn');
+  const upd = () => { const a = parseFloat(inp.value); $('amtHint').innerHTML = a > 0 ? hint(a) : ''; };
+  inp.addEventListener('input', upd);
+  document.querySelectorAll('.chip').forEach(ch => ch.onclick = () => { inp.value = ch.dataset.v; upd(); });
+  $('amtForm').onsubmit = e => {
+    e.preventDefault();
+    const a = parseFloat(String(inp.value).replace(',', '.'));
+    if (!(a > 0)) { toast('Geçerli bir tutar gir'); inp.focus(); return; }
+    onSave(a, $('noteIn').value.trim());
+  };
+  upd();
+  setTimeout(() => { try { inp.focus(); inp.select(); } catch(e){} }, 250);
+}
+
+function confirmBox({ title, msg, ok = 'Evet', danger, onOk }){
+  openModal(`
+    <h2>${title}</h2>
+    <div class="fren-msg" style="font-size:16px">${msg}</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Vazgeç</button>
+      <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="cfOk">${ok}</button>
+    </div>`);
+  $('cfOk').onclick = () => { closeModal(); onOk(); };
+}
+
+let toastT;
+function toast(t){
+  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ================== PWA (tek dosya) ================== */
+function setupPWA(){
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#0f1115'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#22c55e'; x.beginPath(); x.arc(256, 256, 190, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#0f1115'; x.font = 'bold 250px system-ui, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₺', 256, 270);
+    const png = cv.toDataURL('image/png');
+    $('favicon').href = png; $('appleIcon').href = png;
+    const manifest = { name:'Bütçe Freni', short_name:'Bütçe Freni', lang:'tr',
+      start_url: location.href.split('#')[0], display:'standalone', orientation:'portrait',
+      background_color:'#0f1115', theme_color:'#0f1115',
+      icons:[{ src: png, sizes:'512x512', type:'image/png', purpose:'any maskable' }] };
+    $('manifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type:'application/manifest+json' }));
+  } catch(e){}
+}
+
+/* ================== BAŞLAT ================== */
+setupPWA();
+render();
+let lastDay = todayKey();
+const dayCheck = () => { if (todayKey() !== lastDay) { lastDay = todayKey(); if ($('modalWrap').classList.contains('hidden')) render(); } };
+setInterval(dayCheck, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); });
+</script>
+</body>
+</html>
